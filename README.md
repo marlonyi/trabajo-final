@@ -115,7 +115,70 @@ puerto 8000 (configurado en [vite.config.js](frontend/vite.config.js)).
 
 ---
 
-## 5) ¿Qué podría faltar para una presentación de feria?
+## 5) Despliegue en producción
+
+El proyecto está preparado para deploy gratuito en **Render** (backend) +
+**Vercel** (frontend).
+
+### 5.1 Backend en Render
+
+Hay un [`render.yaml`](render.yaml) en la raíz que define el servicio
+completo — solo necesitas un repo en GitHub:
+
+1. Sube el proyecto a GitHub.
+2. Entra a <https://render.com> → **New** → **Blueprint** → conecta el repo.
+3. Render detecta `render.yaml` y crea el servicio `numintegrate-api`.
+4. Espera 3–5 minutos al primer build. Te dará una URL tipo
+   `https://numintegrate-api.onrender.com`.
+
+**Importante:** el plan free duerme tras 15 min de inactividad, así que el
+primer request tras dormir tarda ~30 segundos. Para una demo en vivo, abre
+la URL un minuto antes para "calentarla".
+
+#### Configuración alternativa (manual)
+Si prefieres no usar el blueprint:
+
+| Campo            | Valor                                                  |
+|------------------|--------------------------------------------------------|
+| Root Directory   | `backend`                                              |
+| Runtime          | Python 3.11                                            |
+| Build Command    | `pip install -r requirements.txt`                      |
+| Start Command    | `uvicorn main:app --host 0.0.0.0 --port $PORT`         |
+| Env: CORS_ORIGINS | URL del frontend (ej: `https://numintegrate.vercel.app`) |
+
+### 5.2 Frontend en Vercel
+
+1. Entra a <https://vercel.com> → **Add New** → **Project** → conecta el repo.
+2. Configura:
+   - **Root Directory**: `frontend`
+   - **Framework**: Vite (se detecta solo)
+   - **Environment Variables**: añade `VITE_API_URL` con la URL del backend
+     en Render (ej: `https://numintegrate-api.onrender.com`).
+3. Click en **Deploy**. En ~1 minuto te da la URL final (ej:
+   `https://numintegrate.vercel.app`).
+
+### 5.3 Actualizar CORS
+
+Una vez tengas la URL final del frontend, vuelve a Render y actualiza la
+variable `CORS_ORIGINS` con ella (puedes poner varias separadas por coma).
+
+```
+CORS_ORIGINS=https://numintegrate.vercel.app,https://numintegrate-preview.vercel.app
+```
+
+### 5.4 Variables de entorno
+
+| Lado     | Variable        | Valor                                    |
+|----------|-----------------|------------------------------------------|
+| Backend  | `CORS_ORIGINS`  | URLs del frontend separadas por coma     |
+| Backend  | `PYTHON_VERSION`| `3.11.9` (lo pone `runtime.txt`)         |
+| Frontend | `VITE_API_URL`  | URL pública del backend                  |
+
+Plantilla en [`frontend/.env.example`](frontend/.env.example).
+
+---
+
+## 6) ¿Qué podría faltar para una presentación de feria?
 
 Algunas extensiones recomendadas (no incluidas, pero el código está preparado):
 

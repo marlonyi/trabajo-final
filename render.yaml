@@ -1,0 +1,24 @@
+# Render Blueprint — deploy del backend FastAPI con un click.
+# Documentación: https://render.com/docs/blueprint-spec
+#
+# Uso:
+#   1. Sube el repo a GitHub.
+#   2. En render.com → "New" → "Blueprint" → conecta el repo.
+#   3. Render detecta este archivo y crea el servicio automáticamente.
+
+services:
+  - type: web
+    name: numintegrate-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: CORS_ORIGINS
+        # Reemplaza por la URL real del frontend en Vercel tras desplegarlo.
+        # Puede ser una sola URL o varias separadas por coma.
+        value: https://numintegrate.vercel.app

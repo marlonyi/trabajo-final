@@ -9,6 +9,7 @@ Endpoints:
 from __future__ import annotations
 
 import logging
+import os
 from typing import List
 
 from fastapi import FastAPI, HTTPException
@@ -38,9 +39,18 @@ app = FastAPI(
     version="1.0.0",
 )
 
+# CORS — orígenes permitidos. En desarrollo dejamos "*"; en producción se debe
+# definir CORS_ORIGINS como variable de entorno separada por comas.
+#   Ej: CORS_ORIGINS=https://numintegrate.vercel.app,https://otra.app
+_cors_raw = os.getenv("CORS_ORIGINS", "*").strip()
+if _cors_raw == "*":
+    _allow_origins = ["*"]
+else:
+    _allow_origins = [o.strip() for o in _cors_raw.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_allow_origins,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
